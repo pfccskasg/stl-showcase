@@ -21,15 +21,16 @@ window.SITE_CONFIG = {
     note: "Оплата проходит на Boosty. После оплаты вы получите ссылку на скачивание STL-файла."
   },
 
-  // Контакты (используются в шапке, блоке «на заказ» и подвале)
+  // Контакты (используются в шапке, блоке «на заказ» и подвале).
+  // Telegram ведёт на нашего бота @KNSTNTN3Dbot, почта — публичный адрес из профиля GitHub.
   contacts: {
-    telegram: "https://t.me/your_nick", // ЗАМЕНИТЕ
-    boosty: "https://boosty.to/your_nick", // ЗАМЕНИТЕ
-    email: "hello@example.com" // ЗАМЕНИТЕ
+    telegram: "https://t.me/KNSTNTN3Dbot",
+    boosty: "https://boosty.to/your_nick", // пока заглушка — замените на свою страницу Boosty
+    email: "pfccskasg@gmail.com"
   },
 
-  // Показывать в подвале напоминание, что контакты и оплата — заглушки.
-  // Когда заполните свои данные, поставьте false.
+  // Показывать в подвале напоминание, что ссылка на оплату — заглушка.
+  // Когда впишете свою страницу Boosty в payment.url и contacts.boosty, поставьте false.
   demoMode: true,
 
   // Модель, которая крутится в шапке сайта (id из products.js)

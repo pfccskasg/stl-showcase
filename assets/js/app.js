@@ -403,6 +403,7 @@ function openProduct(id) {
 
   modal.hidden = false;
   document.body.classList.add('modal-open');
+  syncProductQuery(p.id);
   setTool($('#btn-autorotate'), true);
   setTool($('#btn-wire'), false);
 
@@ -441,6 +442,7 @@ function closeModal() {
   }
   const holder = $('#modal-viewer');
   if (holder) holder.innerHTML = '';
+  syncProductQuery(null);
   if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus({ preventScroll: true });
 }
 
@@ -479,8 +481,31 @@ function initModal() {
   }
 }
 
+/* ========================================================================== Deep links */
+// Ссылки вида ?product=<id> (например, из Telegram-бота) сразу открывают окно товара.
+function syncProductQuery(id) {
+  try {
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set('product', id);
+    else url.searchParams.delete('product');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+function openFromQuery() {
+  try {
+    const id = new URLSearchParams(window.location.search).get('product');
+    if (id && findProduct(id)) openProduct(id);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 /* ========================================================================== Init */
 applyConfig();
 initHero();
 initCatalog();
 initModal();
+openFromQuery();

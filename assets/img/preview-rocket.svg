@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Ракета-фигурка">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1030"/><stop offset="1" stop-color="#050814"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fb923c" stop-opacity=".5"/><stop offset="1" stop-color="#fb923c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e2e8f0"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#93a4bf"/>
+    </linearGradient>
+    <linearGradient id="nose" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="fin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde047"/><stop offset=".55" stop-color="#fb923c"/><stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a5f3fc"/><stop offset="1" stop-color="#0284c7"/>
+    </linearGradient>
+    <radialGradient id="flameglow" cx="0.5" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#fb923c" stop-opacity=".55"/><stop offset="1" stop-color="#fb923c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="200" cy="238" r="120" fill="url(#flameglow)"/>
+  <circle cx="320" cy="60" r="120" fill="url(#glow)" opacity=".35"/>
+  <g fill="#e0e7ff">
+    <circle cx="46" cy="46" r="1.8"/><circle cx="96" cy="88" r="1.2"/><circle cx="340" cy="56" r="1.6"/>
+    <circle cx="362" cy="128" r="1.2"/><circle cx="52" cy="152" r="1.3"/><circle cx="330" cy="238" r="1.4"/>
+    <circle cx="70" cy="238" r="1.1"/><circle cx="126" cy="30" r="1.1"/><circle cx="282" cy="34" r="1.3"/>
+  </g>
+  <g fill="#fde68a">
+    <path d="M78 80 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" opacity=".85"/>
+    <path d="M322 160 l2.4 6.4 6.4 2.4 -6.4 2.4 -2.4 6.4 -2.4 -6.4 -6.4 -2.4 6.4 -2.4z" opacity=".7"/>
+  </g>
+
+  <!-- flame -->
+  <path d="M174 216 Q200 262 200 292 Q200 262 226 216 Q200 236 174 216 Z" fill="url(#flame)"/>
+  <path d="M187 220 Q200 246 200 270 Q200 246 213 220 Q200 230 187 220 Z" fill="#fef9c3" opacity=".9"/>
+
+  <!-- fins -->
+  <path d="M168 148 L128 204 L128 228 L168 208 Z" fill="url(#fin)"/>
+  <path d="M232 148 L272 204 L272 228 L232 208 Z" fill="url(#fin)"/>
+  <path d="M168 148 L128 204 L136 205 L170 158 Z" fill="#fff" opacity=".18"/>
+  <path d="M232 148 L272 204 L264 205 L230 158 Z" fill="#fff" opacity=".18"/>
+
+  <!-- body -->
+  <path d="M166 86 C166 76 234 76 234 86 L234 208 Q200 234 166 208 Z" fill="url(#body)"/>
+  <!-- nose -->
+  <path d="M166 88 C170 56 186 36 200 22 C214 36 230 56 234 88 C212 80 188 80 166 88 Z" fill="url(#nose)"/>
+  <path d="M170 84 C176 58 188 42 200 28" stroke="#fff" stroke-width="2.5" fill="none" opacity=".4" stroke-linecap="round"/>
+  <!-- stripe -->
+  <path d="M166 170 Q200 182 234 170 L234 184 Q200 196 166 184 Z" fill="#fb7185" opacity=".9"/>
+  <!-- window -->
+  <circle cx="200" cy="122" r="20" fill="#0f172a"/>
+  <circle cx="200" cy="122" r="17" fill="#cbd5e1"/>
+  <circle cx="200" cy="122" r="12" fill="url(#glass)"/>
+  <path d="M192 116 Q197 110 204 111" stroke="#fff" stroke-width="2.6" fill="none" opacity=".8" stroke-linecap="round"/>
+  <!-- highlight -->
+  <path d="M176 96 L176 200" stroke="#fff" stroke-width="4" opacity=".45" stroke-linecap="round"/>
+</svg>

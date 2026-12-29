@@ -14,10 +14,14 @@ window.SITE_CONFIG = {
   // Валюта для цен
   currency: "₽",
 
-  // Оплата: куда ведут кнопки «Купить», если у товара не указан свой buyUrl
+  // Оплата. Пока enabled: false — кнопки «Купить» ведут в Telegram-бота: он принимает заказ,
+  // а вы связываетесь с покупателем, выставляете оплату и отправляете файл.
+  // Когда появится рабочая ссылка на оплату (Boosty, Digiseller, ЮKassa и т.п.):
+  // впишите её в url и contacts.boosty, а здесь поставьте enabled: true.
   payment: {
+    enabled: false,
     provider: "Boosty",
-    url: "https://boosty.to/your_nick", // ЗАМЕНИТЕ на свою страницу Boosty
+    url: "https://boosty.to/your_nick", // заглушка, пока enabled: false
     note: "Оплата проходит на Boosty. После оплаты вы получите ссылку на скачивание STL-файла."
   },
 

@@ -20,7 +20,27 @@ const money = (n) => {
     return n + ' ' + CFG.currency;
   }
 };
-const buyUrl = (p) => (p && p.buyUrl) || CFG.payment.url;
+const isPlaceholder = (v) => !v || String(v).includes('your_nick') || String(v).includes('example.com');
+const PAGE_KEY = PAGE.page === 'wax' ? 'wax' : 'main';
+const PAYMENT_ENABLED = !!(CFG.payment && CFG.payment.enabled && !isPlaceholder(CFG.payment.url));
+
+// Если платёжная ссылка ещё не подключена — «Купить» открывает Telegram-бота
+// с deep-link на конкретный товар (бот сразу пришлёт карточку и примет заказ).
+const botProductLink = (p) => {
+  const base = CFG.contacts && CFG.contacts.telegram ? CFG.contacts.telegram : '';
+  if (!base) return '';
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}start=p_${PAGE_KEY}_${p.id}`;
+};
+const buyUrl = (p) => {
+  if (p && p.buyUrl) return p.buyUrl;
+  return PAYMENT_ENABLED ? CFG.payment.url : botProductLink(p);
+};
+const buyLabel = () => (PAYMENT_ENABLED ? `Купить на ${CFG.payment.provider}` : 'Оформить в Telegram');
+const buyNote = () =>
+  PAYMENT_ENABLED
+    ? CFG.payment.note
+    : 'Нажмите кнопку — откроется Telegram-бот: он примет заказ, а мы свяжемся с вами, подтвердим детали и пришлём файл после оплаты.';
 const findProduct = (id) => PRODUCTS.find((p) => p.id === id);
 
 /* ========================================================================== Viewer */
@@ -189,7 +209,7 @@ function applyConfig() {
   $$('[data-link]').forEach((a) => {
     const key = a.dataset.link;
     const val = CFG.contacts && CFG.contacts[key];
-    if (!val) {
+    if (isPlaceholder(val)) {
       a.hidden = true;
       return;
     }
@@ -395,10 +415,10 @@ function openProduct(id) {
     buy.href = buyUrl(p);
     buy.target = '_blank';
     buy.rel = 'noopener';
-    buy.textContent = `Купить на ${CFG.payment.provider}`;
+    buy.textContent = buyLabel();
     stl.href = p.stl;
     stl.setAttribute('download', p.stl.split('/').pop());
-    $('#modal-note').textContent = CFG.payment.note;
+    $('#modal-note').textContent = buyNote();
   }
 
   modal.hidden = false;

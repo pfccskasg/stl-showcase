@@ -29,9 +29,9 @@ window.SITE_CONFIG = {
     email: "pfccskasg@gmail.com"
   },
 
-  // Показывать в подвале напоминание, что ссылка на оплату — заглушка.
-  // Когда впишете свою страницу Boosty в payment.url и contacts.boosty, поставьте false.
-  demoMode: true,
+  // Показывать в подвале служебное напоминание «Демо-режим…».
+  // Оно необязательное: false — напоминание скрыто.
+  demoMode: false,
 
   // Модель, которая крутится в шапке сайта (id из products.js)
   heroProductId: "hex-planter"

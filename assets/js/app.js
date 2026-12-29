@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
+import { toCreasedNormals } from './vendor/BufferGeometryUtils.js';
 
 const CFG = window.SITE_CONFIG;
+const PAGE = window.PAGE_CONFIG || {};
 const PRODUCTS = window.STORE_PRODUCTS || [];
+const AUTHOR = CFG.author || 'KNSTNTN';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -119,13 +122,15 @@ class Viewer {
           const radius = (geom.boundingSphere && geom.boundingSphere.radius) || 1;
           const s = 0.92 / radius;
           geom.scale(s, s, s);
-          geom.computeVertexNormals();
+          // Smooth curved surfaces (round rings, cones, bevels), keep sharp creases crisp
+          geom = toCreasedNormals(geom, THREE.MathUtils.degToRad(38));
+          geom.computeBoundingSphere();
 
           const mat = new THREE.MeshStandardMaterial({
             color: new THREE.Color(color || '#9bd7ff'),
             metalness: 0.32,
-            roughness: 0.44,
-            flatShading: true
+            roughness: 0.4,
+            flatShading: false
           });
           const mesh = new THREE.Mesh(geom, mat);
 
@@ -174,8 +179,12 @@ class Viewer {
 
 /* ========================================================================== Config */
 function applyConfig() {
-  document.title = `${CFG.brand} — ${CFG.tagline}`;
+  document.title = PAGE.title || `${CFG.brand} — ${CFG.tagline}`;
   $$('[data-brand]').forEach((el) => (el.textContent = CFG.brand));
+  $$('[data-author]').forEach((el) => {
+    el.textContent = AUTHOR;
+    el.hidden = !CFG.author;
+  });
   $$('[data-provider]').forEach((el) => (el.textContent = CFG.payment.provider));
   $$('[data-link]').forEach((a) => {
     const key = a.dataset.link;
@@ -204,7 +213,7 @@ function applyConfig() {
 function initHero() {
   const holder = $('#hero-viewer');
   if (!holder) return;
-  const p = findProduct(CFG.heroProductId) || PRODUCTS[0];
+  const p = findProduct(PAGE.heroProductId || CFG.heroProductId) || PRODUCTS[0];
   if (!p) return;
 
   const meta = $('#hero-model-name');
@@ -260,13 +269,20 @@ function renderChips() {
 }
 
 function cardHTML(p) {
-  const badge = p.badge
-    ? `<span class="badge${p.badge.toLowerCase() === 'новинка' ? ' badge--new' : ''}">${esc(p.badge)}</span>`
-    : '';
+  const isExhibit = !!p.exhibit;
+  const badgeLabel = p.badge || (isExhibit ? 'Экспонат' : '');
+  const badgeCls = badgeLabel === 'Новинка' ? ' badge--new' : isExhibit ? ' badge--exhibit' : '';
+  const badge = badgeLabel ? `<span class="badge${badgeCls}">${esc(badgeLabel)}</span>` : '';
   const old = p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : '';
   const size = (p.specs && p.specs[0] && p.specs[0].value) || '';
+  const priceHtml = isExhibit
+    ? `<span class="price-exhibit">Не продаётся</span>`
+    : `<div class="price"><b>${money(p.price)}</b>${old}</div>`;
+  const btn = isExhibit
+    ? `<button type="button" class="btn btn-small btn-ghost" data-open="${esc(p.id)}">Подробнее</button>`
+    : `<button type="button" class="btn btn-small btn-primary" data-buy="${esc(p.id)}">Купить</button>`;
   return `
-    <article class="card" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.title)} — открыть 3D-просмотр">
+    <article class="card${isExhibit ? ' card--exhibit' : ''}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.title)} — открыть 3D-просмотр">
       <div class="card-media">
         ${badge}
         <img src="${esc(p.preview)}" alt="${esc(p.title)}" loading="lazy" width="400" height="300">
@@ -280,8 +296,8 @@ function cardHTML(p) {
         <h3>${esc(p.title)}</h3>
         <p>${esc(p.short)}</p>
         <div class="card-foot">
-          <div class="price"><b>${money(p.price)}</b>${old}</div>
-          <button type="button" class="btn btn-small btn-primary" data-buy="${esc(p.id)}">Купить</button>
+          ${priceHtml}
+          ${btn}
         </div>
       </div>
     </article>`;
@@ -357,23 +373,33 @@ function openProduct(id) {
   $('#modal-specs').innerHTML = (p.specs || [])
     .map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`)
     .join('');
-  $('#modal-price').textContent = money(p.price);
+  const isExhibit = !!p.exhibit;
+  $('#modal-price').textContent = isExhibit ? 'Экспонат' : money(p.price);
   const old = $('#modal-old');
-  if (p.oldPrice) {
+  if (p.oldPrice && !isExhibit) {
     old.textContent = money(p.oldPrice);
     old.hidden = false;
   } else {
     old.hidden = true;
   }
   const buy = $('#modal-buy');
-  buy.href = buyUrl(p);
-  buy.target = '_blank';
-  buy.rel = 'noopener';
-  buy.textContent = `Купить на ${CFG.payment.provider}`;
   const stl = $('#modal-stl');
-  stl.href = p.stl;
-  stl.setAttribute('download', p.stl.split('/').pop());
-  $('#modal-note').textContent = CFG.payment.note;
+  if (isExhibit) {
+    buy.hidden = true;
+    stl.hidden = true;
+    $('#modal-note').textContent =
+      p.note || 'Экспонат витрины — не продаётся.';
+  } else {
+    buy.hidden = false;
+    stl.hidden = false;
+    buy.href = buyUrl(p);
+    buy.target = '_blank';
+    buy.rel = 'noopener';
+    buy.textContent = `Купить на ${CFG.payment.provider}`;
+    stl.href = p.stl;
+    stl.setAttribute('download', p.stl.split('/').pop());
+    $('#modal-note').textContent = CFG.payment.note;
+  }
 
   modal.hidden = false;
   document.body.classList.add('modal-open');
